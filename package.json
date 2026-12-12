@@ -1,0 +1,58 @@
+{
+  "name": "skyrushh",
+  "version": "0.1.0",
+  "description": "A browser and WebXR roller coaster park for desktop, mobile and Quest.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "iwsdk dev restart --open --foreground",
+    "dev:runtime": "vite",
+    "dev:down": "iwsdk dev down",
+    "dev:status": "iwsdk dev status",
+    "reference:status": "iwsdk reference status",
+    "typecheck": "tsc --noEmit",
+    "prebuild": "npm run assets",
+    "build": "vite build",
+    "postbuild": "node scripts/copy-notices.mjs && node scripts/write-service-worker.mjs",
+    "assets": "node scripts/generate-pwa-assets.mjs",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "lint": "prettier --check src/*.ts src/*.css scripts/*.mjs tests/*.mjs vite.config.ts index.html vercel.json public/manifest.webmanifest .github/workflows/ci.yml",
+    "test:browser": "node tests/browser.mjs",
+    "test:pwa": "node tests/pwa.mjs",
+    "test:xr": "node tests/xr.mjs",
+    "test:review": "vite build --mode test --outDir .tmp/review && node tests/browser.mjs --review"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/racing-sans-one": "^5.3.1",
+    "@iwsdk/core": "1.2.0",
+    "@pmndrs/uikit": "^1.0.74",
+    "@pmndrs/uikit-horizon": "^1.0.74",
+    "@pmndrs/uikit-lucide": "^1.0.74",
+    "three": "npm:super-three@0.185.0"
+  },
+  "devDependencies": {
+    "@iwsdk/cli": "1.2.0",
+    "@iwsdk/reference": "1.2.0",
+    "@iwsdk/vite-plugin-dev": "1.2.0",
+    "@types/three": "^0.185.0",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.2",
+    "sharp": "0.35.5",
+    "typescript": "^5.5.0",
+    "vite": "^7.1.4"
+  },
+  "overrides": {
+    "sharp": "0.35.5",
+    "three": "npm:super-three@0.185.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

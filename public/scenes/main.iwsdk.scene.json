@@ -1,0 +1,17 @@
+{
+  "version": "iwsdk.scene.v1",
+  "units": "meters",
+  "components": {},
+  "resources": {},
+  "environment": { "shadows": false },
+  "nodes": [
+    {
+      "id": "dashboard",
+      "name": "Dashboard",
+      "content": { "type": "asset", "asset": "dashboard" },
+      "transform": { "position": [0, 1.5, -1.7] },
+      "components": { "PokeInteractable": {}, "RayInteractable": {} }
+    }
+  ],
+  "authoring": { "views": [] }
+}

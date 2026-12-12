@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#b9e5ff" />
+    <title>SkyRushh — Roller Coaster Park</title>
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="%BASE_URL%icons/skyrushh-favicon-32.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="%BASE_URL%icons/skyrushh-apple-touch-icon.png"
+    />
+    <style>
+      #startup {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #102e4a;
+        color: #f4f9fe;
+        text-align: center;
+        font:
+          600 18px system-ui,
+          sans-serif;
+      }
+      #startup[hidden] {
+        display: none;
+      }
+      #startup img {
+        width: 76px;
+        height: 76px;
+        border-radius: 20px;
+      }
+      #startup progress {
+        display: block;
+        width: 144px;
+        height: 7px;
+        margin: 0 auto;
+        accent-color: #ff773f;
+      }
+      #startup progress[hidden] {
+        display: none;
+      }
+      #startup-retry {
+        padding: 10px 22px;
+        background: #f4f9fe;
+        color: #102e4a;
+        border: 0;
+        border-radius: 999px;
+        cursor: pointer;
+        font: inherit;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #startup progress {
+          visibility: hidden;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section id="startup" aria-label="SkyRushh startup">
+      <div>
+        <img
+          src="%BASE_URL%icons/skyrushh-icon-192.png"
+          alt=""
+          width="76"
+          height="76"
+        />
+        <p id="startup-status" role="status">Loading SkyRushh…</p>
+        <progress
+          id="startup-progress"
+          aria-label="Loading SkyRushh"
+        ></progress>
+        <button id="startup-retry" type="button" hidden>Retry</button>
+        <noscript>
+          <style>
+            #startup-status,
+            #startup progress {
+              display: none;
+            }
+          </style>
+          <p>Enable JavaScript to load the rides.</p>
+        </noscript>
+      </div>
+    </section>
+    <div id="scene-container"></div>
+    <div id="shade"></div>
+    <div id="app" hidden>
+      <main id="lobby">
+        <div class="clouds" aria-hidden="true"></div>
+        <section class="home">
+          <header>
+            <h1 aria-label="SkyRushh">Sky<span>Rushh</span></h1>
+            <p>Choose your ride</p>
+          </header>
+          <div id="rides"></div>
+          <div class="foot">
+            <span id="hint">Enjoy a front-row ride in your browser or VR.</span
+            ><button id="vr" hidden>Enter VR</button>
+            <button id="install-app" class="pill" hidden>
+              Install SkyRushh
+            </button>
+          </div>
+          <div id="error" role="alert"></div>
+        </section>
+      </main>
+      <section id="hud" hidden>
+        <div id="stats">
+          <strong id="name"></strong><span id="timer"></span
+          ><progress
+            id="hud-progress"
+            max="1"
+            value="0"
+            aria-label="Ride progress"
+          ></progress>
+        </div>
+        <div id="message" role="status"></div>
+        <div id="controls"></div>
+      </section>
+      <aside>
+        <button id="mute" class="icon" aria-label="Mute"></button
+        ><button id="options" class="icon" aria-label="Settings"></button>
+      </aside>
+      <dialog id="settings">
+        <form method="dialog">
+          <h2>Settings</h2>
+          <button class="icon" aria-label="Close settings">×</button>
+        </form>
+        <div id="sliders"></div>
+        <label class="toggle"
+          >Comfort vignette<input id="comfort" type="checkbox"
+        /></label>
+        <p>Softens the edges of your view during motion.</p>
+        <button id="test-sound" class="pill" type="button">Test Sound</button>
+        <p id="audio-status" role="status"></p>
+        <p id="offline-status" role="status" hidden></p>
+      </dialog>
+    </div>
+    <script>
+      const retry = document.getElementById("startup-retry");
+      retry.addEventListener("click", () => location.reload());
+      window.addEventListener(
+        "error",
+        (event) => {
+          const startup = document.getElementById("startup");
+          if (startup.hidden || event.target?.tagName !== "SCRIPT") return;
+          document.getElementById("startup-status").textContent =
+            "SkyRushh couldn’t load. Check your connection and try again.";
+          document.getElementById("startup-progress").hidden = true;
+          retry.hidden = false;
+        },
+        true,
+      );
+    </script>
+    <script type="module" src="/src/index.ts"></script>
+  </body>
+</html>

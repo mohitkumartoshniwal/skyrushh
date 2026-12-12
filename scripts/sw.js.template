@@ -1,0 +1,147 @@
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+// scripts/sw.js.template: copied to dist/sw.js by write-service-worker.mjs, with the placeholders filled in.
+// Plain JavaScript with no imports: it is copied, not bundled.
+const RELEASE = '__RELEASE__';
+const FILES = __FILES__; // path -> sha256: copied at install
+const scope = new URL(self.registration.scope);
+const PREFIX = `skyrush-release-${scope.pathname}:`;
+const CACHE = PREFIX + RELEASE;
+const HASH = 'x-skyrush-content-sha256';
+
+const urlOf = (path) => new URL(path, scope).href;
+
+async function sha256(body) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', body));
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join(
+    '',
+  );
+}
+
+// What goes in the cache: a fresh Response carrying its hash. A redirected response cannot
+// answer a navigation, so the fetched one is never stored as it is.
+function copyOf(response, body, hash) {
+  const headers = new Headers(response.headers);
+  headers.delete('content-encoding');
+  headers.delete('content-length');
+  headers.set(HASH, hash);
+  return new Response(body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+// This exact file from the network, or null if this route has another version of it.
+async function fetchChecked(url, hash, mode) {
+  const response = await fetch(url, { cache: mode });
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  const body = await response.arrayBuffer();
+  return (await sha256(body)) === hash ? copyOf(response, body, hash) : null;
+}
+
+// This exact file as an earlier release holds it.
+async function heldCopy(url, hash) {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith(PREFIX) || name === CACHE) continue;
+    const held = await (await caches.open(name)).match(url);
+    if (held?.headers.get(HASH) === hash) return held;
+  }
+  return null;
+}
+
+// With as little downloading as possible: an earlier release's copy, then the HTTP cache (which
+// holds what the page has just loaded), then the server, asked to revalidate.
+async function obtain(url, hash) {
+  const copy =
+    (await heldCopy(url, hash)) ??
+    (await fetchChecked(url, hash, 'default')) ??
+    (await fetchChecked(url, hash, 'no-cache'));
+  if (copy == null)
+    throw new Error(`${url}: the server has no copy with sha256 ${hash}`);
+  return copy;
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const queue = Object.entries(FILES);
+      const lane = async () => {
+        for (let next = queue.pop(); next != null; next = queue.pop()) {
+          const [path, hash] = next;
+          if ((await cache.match(urlOf(path)))?.headers.get(HASH) === hash)
+            continue; // a resumed install
+          await cache.put(urlOf(path), await obtain(urlOf(path), hash));
+        }
+      };
+      // Any failure fails the install, and the browser tries again on a later visit.
+      // Save the full release in the background with bounded concurrency on
+      // mobile connections. The live ride never waits for this installation.
+      await Promise.all(Array.from({ length: 3 }, lane));
+    })(),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      for (const name of await caches.keys()) {
+        if (name.startsWith(PREFIX) && name !== CACHE)
+          await caches.delete(name);
+      }
+      await self.clients.claim(); // the first visit's page is served from the copy from now on
+    })(),
+  );
+});
+
+// A path relative to the scope, or null. The query string is ignored, so /?source=app is /.
+function scopedPath(href) {
+  const url = new URL(href);
+  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname))
+    return null;
+  return decodeURIComponent(url.pathname.slice(scope.pathname.length));
+}
+
+// Taking over moves every open page of this scope onto the new release, and the old release's
+// cache is deleted under them. So it happens only when the asking page is the only one open;
+// otherwise the release waits for a later request, or until every page has closed.
+async function takeOver() {
+  const pages = await self.clients.matchAll({
+    type: 'window',
+    includeUncontrolled: true,
+  });
+  if (pages.filter((page) => scopedPath(page.url) != null).length <= 1)
+    await self.skipWaiting();
+}
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'take-over') {
+    event.waitUntil(takeOver());
+  }
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return; // never cache writes
+  let path = scopedPath(request.url);
+  if (
+    path != null &&
+    request.mode === 'navigate' &&
+    (path === '' || path.endsWith('/'))
+  )
+    path += 'index.html';
+  if (path == null || !Object.hasOwn(FILES, path)) return;
+  event.respondWith(
+    (async () => {
+      const held = await (await caches.open(CACHE)).match(urlOf(path));
+      if (held != null) return held;
+      return obtain(urlOf(path), FILES[path]);
+    })(),
+  );
+});

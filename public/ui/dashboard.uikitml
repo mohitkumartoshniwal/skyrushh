@@ -1,0 +1,33 @@
+<style>
+.card { flex-direction: column; align-items: center; justify-content: center; background-color: #102942; border-radius: 4; padding: 3; gap: 2; }
+.title { font-size: 5; font-weight: 700; color: #ffffff; }
+.copy { font-size: 3; color: #deefff; }
+.row { flex-direction: row; gap: 1.5; align-items: center; justify-content: center; }
+.key { border-radius: 2; width: 29; height: 9; align-items: center; justify-content: center; background-color: #31516a; cursor: pointer; }
+.key:hover { background-color: #007c98; }
+.label { font-size: 3.1; color: #ffffff; font-weight: 700; }
+</style>
+<div class="card">
+<span class="title" id="title">SkyRushh</span>
+<span class="copy" id="detail">Choose your ride</span>
+<span class="copy" id="warning">Stop if dizzy or nauseated.</span>
+<div class="row">
+<div class="key" id="primary" style="background-color: #c94720;"><span class="label" id="a">Alpine Escape</span></div>
+<div class="key" id="secondary"><span class="label" id="b">Canyon Rush</span></div>
+<div class="key" id="leave"><span class="label" id="c">Exit VR</span></div>
+</div>
+<div class="row" id="extras">
+<div class="key" id="sound"><span class="label" id="d">Mute</span></div>
+<div class="key" id="comfort"><span class="label" id="e">Comfort</span></div>
+<div class="key" id="mix"><span class="label" id="f">Audio mix</span></div>
+</div>
+<div class="row" id="volumes">
+<div class="key" id="music"><span class="label" id="g">Music</span></div>
+<div class="key" id="effects"><span class="label" id="h">Effects</span></div>
+<div class="key" id="ambience"><span class="label" id="i">Ambience</span></div>
+</div>
+<div class="row" id="sound-test">
+<div class="key" id="test-sound"><span class="label">Test Sound</span></div>
+<span class="copy" id="audio-status">Tap Test Sound to enable audio</span>
+</div>
+</div>

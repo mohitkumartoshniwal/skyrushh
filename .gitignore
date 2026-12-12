@@ -1,0 +1,72 @@
+# Dependencies
+node_modules/
+.pnpm-debug.log*
+.npmrc
+
+# Build outputs
+dist/
+dist-metavr/
+*.tsbuildinfo
+.vercel/
+
+# Environment files
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+credentials*.json
+secrets*.json
+
+# IDE and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs and coverage
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+coverage/
+*.lcov
+playwright-report/
+playwright/.cache/
+playwright/.auth/
+test-results/
+
+# Runtime and temporary data
+pids/
+*.pid
+*.seed
+*.pid.lock
+.tmp/
+.temp/
+.iwsdk/
+/evidence/
+/docs/brief/
+/docs/SOL-PROMPT.md
+*.zip
+*.tgz
+*.7z
+*.apk
+*.aab
+
+# Machine-local tooling and generated SDK guidance
+.mcp.json
+/.agents/
+/.claude/
+/.codex/
+/.cursor/
+/.github/instructions/*.instructions.md
+/**/AGENTS.md
+!/AGENTS.md
