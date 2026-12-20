@@ -166,6 +166,8 @@ try {
         (await control("detail")).text,
         /Track ready\. About [1-9]\d* sec\./,
       );
+      assert.equal((await control("secondary")).text, "Speed: 1.5x");
+      await capture(ride + "-boarding");
       await click("leave");
       assert.equal((await state()).phase, "lobby");
     }
@@ -298,12 +300,17 @@ try {
       await wait(3500);
       assert.equal((await state()).phase, "riding");
       assert.equal((await control("primary")).state.visible, false);
-      await look(-2, 1.52, 0);
+      await look(0, 1.6, -3);
       await call("xr_select", { device, duration: 0.2 });
       await wait(450);
       assert.equal((await state()).phase, "paused");
       assert.equal((await control("primary")).state.visible, true);
       await capture("hand-pause");
+      const stoppedAt = (await state()).distance;
+      await click("primary");
+      assert.equal((await state()).phase, "riding");
+      assert.equal((await control("primary")).state.visible, false);
+      assert.ok((await state()).distance > stoppedAt);
       await call("xr_set_input_mode", { mode: "controller" });
     }
   }

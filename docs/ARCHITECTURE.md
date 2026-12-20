@@ -62,9 +62,9 @@ stateDiagram-v2
     Complete --> Lobby: Exit
 ```
 
-The ride reads the same route frames used to place the rails. Browser dragging adds a look offset. In XR, IWSDK supplies headset orientation and the app moves the rider origin with the car. The dashboard highlights the target of the aiming ray and accepts trigger presses or pinches. A controller grip or a look-away pinch opens pause controls. Session or page interruptions pause movement and require the rider to resume. SkyRushh unlocks Web Audio from a user action and stores audio and comfort preferences in `localStorage`.
+The ride reads the same route frames used to place the rails. Browser dragging adds a look offset. In XR, IWSDK supplies headset orientation and the app moves the rider origin with the car. The dashboard highlights the target of the aiming ray and accepts trigger presses or pinches. Session or page interruptions pause movement and require the rider to resume. SkyRushh unlocks Web Audio from a user action and stores audio and comfort preferences in `localStorage`.
 
-The browser HUD collapses to a progress bar and a Pause button while the car is moving. The spatial dashboard is hidden during movement and reappears when paused. The pinch shortcut checks headset direction relative to the car, so it works while the dashboard is hidden.
+The browser HUD collapses to a progress bar and a Pause button while the car is moving. The spatial dashboard is hidden during movement. A controller grip or a hand pinch opens it, centered in the direction the rider is facing. The system uses the phase at pinch start so a pinch on Resume cannot also pause the ride.
 
 The ride defaults to 1.5×. Before departure or while paused, riders can cycle through 0.65×, 1×, 1.25×, and 1.5×. The route computes target speeds and remaining-time estimates for all four settings. Faster sections stay within the same cornering and station-braking limits, with gradual changes in speed.
 

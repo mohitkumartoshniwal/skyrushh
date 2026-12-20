@@ -42,7 +42,6 @@ export class ParkSystem extends createSystem({}) {
   private menuEye = new Vector3();
   private menuRotation = new Quaternion();
   private menuAngles = new Euler(0, 0, 0, "YXZ");
-  private menuDirection = new Vector3();
   private comfortOpacity = 0;
   private transitionOpacity = 0;
   private vrRequested = false;
@@ -125,16 +124,16 @@ export class ParkSystem extends createSystem({}) {
       this.menuRotation.setFromEuler(this.menuAngles);
       this.awayMenu = true;
     };
-    const handMenu = (event: XRInputSourceEvent) => {
+    const pausePinches = new WeakSet<XRInputSource>();
+    const startHandPinch = ({ inputSource }: XRInputSourceEvent) => {
+      if (!inputSource.hand) return;
+      // A pinch that starts on Resume belongs to the dashboard for its entire gesture.
+      if (this.ride.moving) pausePinches.add(inputSource);
+      else pausePinches.delete(inputSource);
+    };
+    const finishHandPinch = ({ inputSource }: XRInputSourceEvent) => {
       this.sound.unlock();
-      if (!event.inputSource.hand || !this.ride.moving) return;
-      const head = this.player.head;
-      head.getWorldDirection(this.menuDirection).negate();
-      const seatForward = this.listener
-        .set(0, 0, -1)
-        .applyQuaternion(this.seatRotation);
-      // A side glance and pinch open the menu without covering the track.
-      if (this.menuDirection.dot(seatForward) < 0.42) grip();
+      if (pausePinches.delete(inputSource) && this.ride.moving) grip();
     };
     let space: XRReferenceSpace | null = null;
     const enter = () => {
@@ -143,7 +142,8 @@ export class ParkSystem extends createSystem({}) {
       this.session = xr.getSession() ?? undefined;
       this.session?.addEventListener("visibilitychange", visibility);
       this.session?.addEventListener("squeezestart", grip);
-      this.session?.addEventListener("select", handMenu);
+      this.session?.addEventListener("selectstart", startHandPinch);
+      this.session?.addEventListener("select", finishHandPinch);
       space = xr.getReferenceSpace();
       space?.addEventListener("reset", reset);
       this.ready = false;
@@ -153,7 +153,8 @@ export class ParkSystem extends createSystem({}) {
     const end = () => {
       this.session?.removeEventListener("visibilitychange", visibility);
       this.session?.removeEventListener("squeezestart", grip);
-      this.session?.removeEventListener("select", handMenu);
+      this.session?.removeEventListener("selectstart", startHandPinch);
+      this.session?.removeEventListener("select", finishHandPinch);
       space?.removeEventListener("reset", reset);
       this.session = undefined;
       this.origin.set(0, 0, 0);

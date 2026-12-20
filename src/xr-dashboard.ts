@@ -127,7 +127,7 @@ export class XRDashboard {
       "warning",
       needsReadiness
         ? "Consider a Stationary boundary. Stop if dizzy or nauseated."
-        : "To pause, squeeze the grip or look to the side and pinch.",
+        : "Pinch or squeeze the controller grip to pause.",
     );
     toggle("warning", ride.phase === "boarding");
     label(
@@ -148,13 +148,14 @@ export class XRDashboard {
                     ? "Resume"
                     : "Pause",
     );
+    // The spatial UI's bundled font atlas has x but no multiplication sign.
     label(
       "b",
       lobby
         ? "Canyon Rush"
         : done
           ? "Other Ride"
-          : `Speed: ${ride.speedMultiplier}×`,
+          : `Speed: ${ride.speedMultiplier}x`,
     );
     label("c", lobby ? "Exit VR" : "Lobby");
     toggle("primary", ride.phase !== "loading");
