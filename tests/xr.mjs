@@ -166,7 +166,7 @@ try {
         (await control("detail")).text,
         /Track ready\. About [1-9]\d* sec\./,
       );
-      assert.equal((await control("secondary")).text, "Speed: 1.5x");
+      assert.equal((await control("secondary")).text, "Speed: 2x");
       await capture(ride + "-boarding");
       await click("leave");
       assert.equal((await state()).phase, "lobby");
@@ -218,7 +218,7 @@ try {
         await click("primary");
       }
       await capture(ride + "-boarding");
-      assert.equal((await state()).speedMultiplier, 1.5);
+      assert.equal((await state()).speedMultiplier, 2);
       await click("secondary");
       assert.equal((await state()).speedMultiplier, 0.65);
       await click("primary");
@@ -234,7 +234,7 @@ try {
       await grip();
       assert.equal((await state()).phase, "paused");
       assert.equal((await control("primary")).state.visible, true);
-      for (const speed of [1, 1.25, 1.5]) {
+      for (const speed of [1, 1.25, 1.5, 2]) {
         await click("secondary");
         assert.equal((await state()).speedMultiplier, speed);
       }

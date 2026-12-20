@@ -23,7 +23,7 @@ To install, select **Install SkyRushh** when it appears or use your browser’s 
 | Phone or tablet | Tap to board and start. Drag to look around. |
 | Quest | Choose **Enter VR**, aim and click with a controller or pinch with a hand ray. Confirm seated readiness, then start. Pinch or squeeze the controller grip to pause. Aim at **Resume** to continue. |
 
-You board a stationary car. The default ride speed is **1.5×**. You can select **0.65×**, **1×**, **1.25×**, or **1.5×** before starting or while paused. During the ride, desktop and mobile show a slim progress bar and a Pause button. In VR, the dashboard appears when you pause.
+You board a stationary car. The default ride speed is **2×**. You can select **0.65×**, **1×**, **1.25×**, **1.5×**, or **2×** before starting or while paused. During the ride, desktop and mobile show a slim progress bar and a Pause button. In VR, the dashboard appears when you pause.
 
 You can return to the lobby and adjust the comfort vignette and audio mix while paused. If you hear no audio, open Settings and choose **Test Sound**. In VR, open **Audio mix** first. Use a stable chair with no wheels and a clear area for immersive play. Stop if you feel dizzy or nauseated.
 

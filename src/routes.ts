@@ -1,8 +1,8 @@
 import { CatmullRomCurve3, Vector3, Matrix4, Quaternion } from "three";
 
-export const rideSpeedMultipliers = [0.65, 1, 1.25, 1.5] as const;
+export const rideSpeedMultipliers = [0.65, 1, 1.25, 1.5, 2] as const;
 export type RideSpeedMultiplier = (typeof rideSpeedMultipliers)[number];
-export const defaultRideSpeed = 1.5;
+export const defaultRideSpeed = 2;
 
 type SpeedProfile = { targets: number[]; remaining: number[] };
 
@@ -105,6 +105,7 @@ export class Route {
     1: { targets: [], remaining: [] },
     1.25: { targets: [], remaining: [] },
     1.5: { targets: [], remaining: [] },
+    2: { targets: [], remaining: [] },
   };
   steps: number;
   id: RideId;
