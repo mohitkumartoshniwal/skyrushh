@@ -216,9 +216,9 @@ try {
         await click("primary");
       }
       await capture(ride + "-boarding");
-      assert.equal((await state()).speedMultiplier, 1.25);
-      await click("secondary");
       assert.equal((await state()).speedMultiplier, 1.5);
+      await click("secondary");
+      assert.equal((await state()).speedMultiplier, 0.65);
       await click("primary");
       assert.equal((await state()).phase, "countdown");
       await click("primary");
@@ -232,7 +232,7 @@ try {
       await grip();
       assert.equal((await state()).phase, "paused");
       assert.equal((await control("primary")).state.visible, true);
-      for (const speed of [0.65, 1, 1.25]) {
+      for (const speed of [1, 1.25, 1.5]) {
         await click("secondary");
         assert.equal((await state()).speedMultiplier, speed);
       }

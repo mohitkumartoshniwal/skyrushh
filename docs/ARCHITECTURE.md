@@ -66,7 +66,7 @@ The ride reads the same route frames used to place the rails. Browser dragging a
 
 The browser HUD collapses to a progress bar and a Pause button while the car is moving. The spatial dashboard is hidden during movement and reappears when paused. The pinch shortcut checks headset direction relative to the car, so it works while the dashboard is hidden.
 
-The ride defaults to 1.25×. Before departure or while paused, riders can cycle through 0.65×, 1×, 1.25×, and 1.5×. The route computes target speeds and remaining-time estimates for all four settings. Faster sections stay within the same cornering and station-braking limits, with gradual changes in speed.
+The ride defaults to 1.5×. Before departure or while paused, riders can cycle through 0.65×, 1×, 1.25×, and 1.5×. The route computes target speeds and remaining-time estimates for all four settings. Faster sections stay within the same cornering and station-braking limits, with gradual changes in speed.
 
 ## Offline and release updates
 

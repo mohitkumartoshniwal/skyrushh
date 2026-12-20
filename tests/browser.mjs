@@ -113,7 +113,7 @@ try {
     for (const id of ["alpine", "canyon"]) {
       await choose(id);
       assert.ok(
-        await page.getByRole("button", { name: "Speed: 1.25×" }).isVisible(),
+        await page.getByRole("button", { name: "Speed: 1.5×" }).isVisible(),
       );
       if (fullLap) {
         const start = performance.now();
@@ -236,19 +236,19 @@ try {
       }
       await click("Pause");
       await shot(id + "-paused");
-      await click("Speed: 1.25×");
+      await click("Speed: 1.5×");
       assert.ok(
-        await page.getByRole("button", { name: "Speed: 1.5×" }).isVisible(),
+        await page.getByRole("button", { name: "Speed: 0.65×" }).isVisible(),
       );
       await click("Resume");
       await page.getByText("Pause", { exact: true }).waitFor();
       await assertRideHud();
       await click("Pause");
-      await click("Speed: 1.5×");
       await click("Speed: 0.65×");
       await click("Speed: 1×");
+      await click("Speed: 1.25×");
       assert.ok(
-        await page.getByRole("button", { name: "Speed: 1.25×" }).isVisible(),
+        await page.getByRole("button", { name: "Speed: 1.5×" }).isVisible(),
       );
       await click("Resume");
       if (review) {

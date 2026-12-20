@@ -2,7 +2,7 @@ import { CatmullRomCurve3, Vector3, Matrix4, Quaternion } from "three";
 
 export const rideSpeedMultipliers = [0.65, 1, 1.25, 1.5] as const;
 export type RideSpeedMultiplier = (typeof rideSpeedMultipliers)[number];
-export const defaultRideSpeed = 1.25;
+export const defaultRideSpeed = 1.5;
 
 type SpeedProfile = { targets: number[]; remaining: number[] };
 

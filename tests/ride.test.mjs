@@ -49,14 +49,12 @@ for (const id of Object.keys(rides)) {
     const fast = new Ride();
     standard.board(route);
     fast.board(route);
-    assert.equal(fast.speedMultiplier, 1.25);
-    fast.cycleSpeed();
     assert.equal(fast.speedMultiplier, 1.5);
-    assert.ok(fast.eta < standard.eta);
-    for (const speed of [1.5, 0.65, 1, 1.25]) {
+    for (const speed of [0.65, 1, 1.25]) {
       standard.cycleSpeed();
       assert.equal(standard.speedMultiplier, speed);
     }
+    assert.ok(fast.eta < standard.eta);
     assert.ok(
       route.speedProfiles[0.65].remaining[0] >
         route.speedProfiles[1].remaining[0],
@@ -101,11 +99,10 @@ for (const id of Object.keys(rides)) {
         v = r.speed,
         t = r.eta;
       r.cycleSpeed();
-      assert.equal(r.speedMultiplier, 1.25);
+      assert.equal(r.speedMultiplier, 1.5);
       r.tick(0.1);
       assert.ok(Math.abs(r.speed - v) <= 0.25);
       r.pause(true);
-      r.cycleSpeed();
       r.cycleSpeed();
       assert.equal(r.speedMultiplier, 0.65);
       assert.ok(r.eta > t);
