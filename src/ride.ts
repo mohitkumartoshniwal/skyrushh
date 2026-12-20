@@ -1,4 +1,5 @@
 import {
+  defaultRideSpeed,
   rideSpeedMultipliers,
   type RideSpeedMultiplier,
   type Route,
@@ -20,13 +21,16 @@ export class Ride {
   distance = 0;
   speed = 0;
   countdown = 0;
-  speedMultiplier: RideSpeedMultiplier = 1;
+  speedMultiplier: RideSpeedMultiplier = defaultRideSpeed;
   private discard = false;
   get moving() {
     return this.phase === "riding" || this.phase === "braking";
   }
   get paused() {
     return this.phase === "paused" || this.phase === "interrupted";
+  }
+  get canChangeSpeed() {
+    return this.phase === "boarding" || this.paused;
   }
   get fraction() {
     return this.route ? this.distance / this.route.length : 0;
@@ -39,6 +43,7 @@ export class Ride {
     );
   }
   cycleSpeed() {
+    if (!this.canChangeSpeed) return;
     const next = rideSpeedMultipliers.indexOf(this.speedMultiplier) + 1;
     this.speedMultiplier =
       rideSpeedMultipliers[next % rideSpeedMultipliers.length];

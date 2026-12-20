@@ -84,10 +84,13 @@ try {
     device: "headset",
     position: { x: 0, y: 1.6, z: 0 },
   });
+  await call("xr_look_at", {
+    device: "headset",
+    target: { x: 0, y: 1.6, z: -3 },
+  });
   await capture("lobby");
   async function aim(id) {
-    const running = ["riding", "braking"].includes((await state()).phase);
-    const scale = running ? 0.72 : 1;
+    const { phase } = await state();
     const columns = {
       primary: -0.305,
       secondary: 0,
@@ -101,8 +104,7 @@ try {
     };
     const extra = ["sound", "comfort", "mix"].includes(id);
     const levels = ["music", "effects", "ambience"].includes(id);
-    const x = columns[id] * scale;
-    const y = 1.6 - (running ? 0.38 : 0);
+    const x = columns[id] * (phase === "countdown" ? 0.5 : 1);
     // UIKit centers the entire dashboard, so revealing the audio row also
     // shifts the centers of the rows above it.
     const start = levels ? -0.15 : extra ? -0.07 : 0;
@@ -111,7 +113,7 @@ try {
     )) {
       await call("xr_look_at", {
         device,
-        target: { x, y: y + offset, z: running ? -1.13 : -1.55 },
+        target: { x, y: 1.6 + offset, z: -1.55 },
       });
       await wait(120);
       if ((await control(id)).state.hovered) return;
@@ -140,6 +142,15 @@ try {
       field: "seek",
       value: fraction,
     });
+  }
+  async function grip() {
+    for (const value of [1, 0]) {
+      await call("xr_set_gamepad_state", {
+        device,
+        buttons: [{ index: 1, value }],
+      });
+      await wait(200);
+    }
   }
   if (process.argv.includes("--boarding")) {
     await call("xr_set_connected", {
@@ -205,14 +216,9 @@ try {
         await click("primary");
       }
       await capture(ride + "-boarding");
-      await click("secondary");
-      assert.equal((await state()).reduced, true);
-      assert.equal((await state()).speedMultiplier, 0.65);
-      await click("secondary");
-      assert.equal((await state()).reduced, false);
       assert.equal((await state()).speedMultiplier, 1.25);
       await click("secondary");
-      assert.equal((await state()).speedMultiplier, 1);
+      assert.equal((await state()).speedMultiplier, 1.5);
       await click("primary");
       assert.equal((await state()).phase, "countdown");
       await click("primary");
@@ -221,9 +227,15 @@ try {
       await click("primary");
       await wait(3500);
       assert.equal((await state()).phase, "riding");
+      assert.equal((await control("primary")).state.visible, false);
       await capture(ride + "-moving");
-      await click("primary");
+      await grip();
       assert.equal((await state()).phase, "paused");
+      assert.equal((await control("primary")).state.visible, true);
+      for (const speed of [0.65, 1, 1.25]) {
+        await click("secondary");
+        assert.equal((await state()).speedMultiplier, speed);
+      }
       const frozen = (await state()).distance;
       await head(0.22, 1.51, -0.05);
       await look(0.35, 0.67, -2);
@@ -233,15 +245,8 @@ try {
       await look(0, 1.6, -3);
       await click("primary");
       assert.equal((await state()).phase, "riding");
-      await call("xr_set_gamepad_state", {
-        device,
-        buttons: [{ index: 1, value: 1 }],
-      });
-      await wait(200);
-      await call("xr_set_gamepad_state", {
-        device,
-        buttons: [{ index: 1, value: 0 }],
-      });
+      assert.equal((await control("primary")).state.visible, false);
+      await grip();
       assert.equal((await state()).phase, "paused");
       await click("leave");
       assert.equal((await state()).phase, "lobby");
@@ -292,10 +297,12 @@ try {
       await click("primary");
       await wait(3500);
       assert.equal((await state()).phase, "riding");
+      assert.equal((await control("primary")).state.visible, false);
       await look(-2, 1.52, 0);
       await call("xr_select", { device, duration: 0.2 });
       await wait(450);
       assert.equal((await state()).phase, "paused");
+      assert.equal((await control("primary")).state.visible, true);
       await capture("hand-pause");
       await call("xr_set_input_mode", { mode: "controller" });
     }

@@ -129,14 +129,12 @@ export class ParkSystem extends createSystem({}) {
       this.sound.unlock();
       if (!event.inputSource.hand || !this.ride.moving) return;
       const head = this.player.head;
-      head.getWorldPosition(this.menuEye);
       head.getWorldDirection(this.menuDirection).negate();
-      const toDashboard = this.listener
-        .copy(this.panel.position)
-        .sub(this.menuEye)
-        .normalize();
-      // A pinch directed away from the controls brings up the same menu as grip.
-      if (this.menuDirection.dot(toDashboard) < 0.42) grip();
+      const seatForward = this.listener
+        .set(0, 0, -1)
+        .applyQuaternion(this.seatRotation);
+      // A side glance and pinch open the menu without covering the track.
+      if (this.menuDirection.dot(seatForward) < 0.42) grip();
     };
     let space: XRReferenceSpace | null = null;
     const enter = () => {
@@ -403,28 +401,27 @@ export class ParkSystem extends createSystem({}) {
       this.seatRotation.identity();
     }
     player.quaternion.copy(this.seatRotation);
+    this.panel.visible = !!session && !ride.moving;
     if (session) {
       player.position
         .copy(this.origin)
         .applyQuaternion(this.seatRotation)
         .negate()
         .add(this.eye);
-      const panel = this.panel;
-      panel.visible = true;
       if (ride.moving || ride.phase === "lobby" || ride.phase === "countdown")
         this.awayMenu = false;
-      panel.scale.setScalar(ride.moving ? 0.72 : 1);
-      const panelRotation = this.awayMenu
-        ? this.menuRotation
-        : this.seatRotation;
-      panel.position
-        .set(0, ride.moving ? -0.38 : 0, ride.moving ? -1.13 : -1.55)
-        .applyQuaternion(panelRotation)
-        .add(this.awayMenu ? this.menuEye : this.eye);
-      panel.quaternion.copy(panelRotation);
-      this.dashboard.refresh(this.id, this.ready, this.mix);
+      if (this.panel.visible) {
+        const panelRotation = this.awayMenu
+          ? this.menuRotation
+          : this.seatRotation;
+        this.panel.position
+          .set(0, 0, -1.55)
+          .applyQuaternion(panelRotation)
+          .add(this.awayMenu ? this.menuEye : this.eye);
+        this.panel.quaternion.copy(panelRotation);
+        this.dashboard.refresh(this.id, this.ready, this.mix);
+      }
     } else {
-      this.panel.visible = false;
       player.position.copy(this.eye);
       const camera = this.world.camera;
       camera.position.set(0, 0, 0);

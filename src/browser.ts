@@ -153,6 +153,8 @@ export function browser(
       id = ride.route?.id;
     el("lobby").hidden = !lobby;
     el("hud").hidden = lobby;
+    el("hud").classList.toggle("is-moving", ride.moving);
+    el("ride-options").hidden = ride.moving;
     el("mute").innerHTML = icon(s.mute ? "mute" : "sound");
     el("mute").ariaLabel = s.mute ? "Unmute" : "Mute";
     el("mute").setAttribute("aria-pressed", String(s.mute));
@@ -190,7 +192,10 @@ export function browser(
       action("start", icon("start") + " Start Ride", true);
     }
     if (phase === "countdown") action("cancel", "Cancel", true);
-    if (ride.moving) action("pause", icon("pause") + " Pause", true);
+    if (ride.moving) {
+      action("pause", icon("pause") + " Pause");
+      return;
+    }
     if (ride.paused) {
       msg.innerHTML =
         "<b>" +
@@ -202,8 +207,8 @@ export function browser(
       msg.innerHTML = "<b>Ride complete</b>Welcome back to the station.";
       action("replay", "Ride Again", true);
       action("other", "Other Ride");
-    } else if (id && phase !== "countdown") {
-      action("speed", `${ride.speedMultiplier}×`);
+    } else if (ride.canChangeSpeed) {
+      action("speed", `Speed: ${ride.speedMultiplier}×`);
       action("forward", "Face forward");
     }
     action(

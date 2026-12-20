@@ -24,6 +24,7 @@ for (const id of Object.keys(rides)) {
     const durations = [30, 60, 90].map((fps) => {
       const r = new Ride();
       r.board(route);
+      r.speedMultiplier = 1;
       r.tick(1);
       assert.equal(r.distance, 0);
       r.start();
@@ -44,17 +45,23 @@ for (const id of Object.keys(rides)) {
     assert.ok(Math.abs(durations[1] - rides[id].seconds) < 3);
   });
   test(id + " faster setting shortens the lap and stops at the station", () => {
-    const normal = new Ride();
+    const standard = new Ride();
     const fast = new Ride();
-    normal.board(route);
+    standard.board(route);
     fast.board(route);
-    assert.equal(fast.speedMultiplier, 1);
-    fast.cycleSpeed();
-    assert.equal(fast.speedMultiplier, 0.65);
-    assert.ok(fast.eta > normal.eta);
-    fast.cycleSpeed();
     assert.equal(fast.speedMultiplier, 1.25);
-    assert.ok(fast.eta < normal.eta);
+    fast.cycleSpeed();
+    assert.equal(fast.speedMultiplier, 1.5);
+    assert.ok(fast.eta < standard.eta);
+    for (const speed of [1.5, 0.65, 1, 1.25]) {
+      standard.cycleSpeed();
+      assert.equal(standard.speedMultiplier, speed);
+    }
+    assert.ok(
+      route.speedProfiles[0.65].remaining[0] >
+        route.speedProfiles[1].remaining[0],
+    );
+    assert.ok(route.speedProfiles[1].remaining[0] > standard.eta - 1);
 
     const runLap = (ride) => {
       ride.start();
@@ -72,9 +79,9 @@ for (const id of Object.keys(rides)) {
       return frames;
     };
 
-    assert.ok(runLap(fast) < runLap(normal));
+    assert.ok(runLap(fast) < runLap(standard));
     fast.cycleSpeed();
-    assert.equal(fast.speedMultiplier, 1);
+    assert.equal(fast.speedMultiplier, 1.5);
   });
   test(
     id + " cancel, interrupt, discard suspended delta, ramp and switch",
@@ -94,9 +101,14 @@ for (const id of Object.keys(rides)) {
         v = r.speed,
         t = r.eta;
       r.cycleSpeed();
+      assert.equal(r.speedMultiplier, 1.25);
       r.tick(0.1);
-      assert.ok(r.eta > t && r.speed < v);
+      assert.ok(Math.abs(r.speed - v) <= 0.25);
       r.pause(true);
+      r.cycleSpeed();
+      r.cycleSpeed();
+      assert.equal(r.speedMultiplier, 0.65);
+      assert.ok(r.eta > t);
       r.tick(60);
       assert.equal(r.phase, "interrupted");
       const stop = r.distance;

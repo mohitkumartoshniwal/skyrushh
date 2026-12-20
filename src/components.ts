@@ -1,11 +1,12 @@
 import { createComponent, defineComponents, Types } from "@iwsdk/core";
+import { defaultRideSpeed } from "./routes";
 
 export const RideStatus = createComponent("RideStatus", {
   phase: { type: Types.String, default: "lobby" },
   ride: { type: Types.String, default: "" },
   distance: { type: Types.Float64, default: 0 },
   speed: { type: Types.Float32, default: 0 },
-  speedMultiplier: { type: Types.Float64, default: 1 },
+  speedMultiplier: { type: Types.Float64, default: defaultRideSpeed },
   reduced: { type: Types.Boolean, default: false },
   muted: { type: Types.Boolean, default: false },
   vignette: { type: Types.Boolean, default: true },

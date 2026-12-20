@@ -112,6 +112,9 @@ try {
     }
     for (const id of ["alpine", "canyon"]) {
       await choose(id);
+      assert.ok(
+        await page.getByRole("button", { name: "Speed: 1.25×" }).isVisible(),
+      );
       if (fullLap) {
         const start = performance.now();
         await click("Start Ride");
@@ -164,6 +167,19 @@ try {
       await click("Face forward");
       await click("Start Ride");
       await page.getByText("Pause", { exact: true }).waitFor();
+      const assertRideHud = async () => {
+        assert.ok(await page.locator("#name").isHidden());
+        assert.ok(await page.locator("#timer").isHidden());
+        assert.equal(await page.locator("#controls button").count(), 1);
+        const progress = await page.locator("#hud-progress").boundingBox();
+        assert.ok(progress && progress.height <= 4);
+      };
+      await assertRideHud();
+      if (mobile) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await assertRideHud();
+        await page.setViewportSize({ width: 844, height: 390 });
+      }
       await page.waitForTimeout(900);
       if (review) {
         assert.ok(await page.evaluate(() => window.parkTest.ride.distance > 0));
@@ -218,15 +234,23 @@ try {
               );
           }
       }
-      await click("1×");
       await click("Pause");
       await shot(id + "-paused");
-      await click("Resume");
-      await click("0.65×");
-      await click("1.25×");
+      await click("Speed: 1.25×");
       assert.ok(
-        await page.getByRole("button", { name: "1×", exact: true }).isVisible(),
+        await page.getByRole("button", { name: "Speed: 1.5×" }).isVisible(),
       );
+      await click("Resume");
+      await page.getByText("Pause", { exact: true }).waitFor();
+      await assertRideHud();
+      await click("Pause");
+      await click("Speed: 1.5×");
+      await click("Speed: 0.65×");
+      await click("Speed: 1×");
+      assert.ok(
+        await page.getByRole("button", { name: "Speed: 1.25×" }).isVisible(),
+      );
+      await click("Resume");
       if (review) {
         await page.evaluate(() => {
           Object.defineProperty(document, "hidden", {
@@ -274,7 +298,10 @@ try {
         await page.waitForFunction(
           () => window.parkTest.sound.activeSources === 0,
         );
-      } else await click("Exit");
+      } else {
+        await click("Pause");
+        await click("Exit");
+      }
       if (mobile) await page.setViewportSize({ width: 390, height: 844 });
       console.log("PASS", mobile ? "touch" : "desktop", id);
     }

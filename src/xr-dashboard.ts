@@ -31,7 +31,9 @@ export class XRDashboard {
     ]) {
       const control = this.panel.requireElementById(id);
       control.name = id;
-      const click = () => action(this.panelAction(id, isReady()));
+      const click = () => {
+        if (this.panel.visible) action(this.panelAction(id, isReady()));
+      };
       control.addEventListener("click", click);
       cleanup.push(() => control.removeEventListener("click", click));
     }
@@ -123,9 +125,11 @@ export class XRDashboard {
     );
     label(
       "warning",
-      "Consider a Stationary boundary. Stop if dizzy or nauseated.",
+      needsReadiness
+        ? "Consider a Stationary boundary. Stop if dizzy or nauseated."
+        : "To pause, squeeze the grip or look to the side and pinch.",
     );
-    toggle("warning", needsReadiness);
+    toggle("warning", ride.phase === "boarding");
     label(
       "a",
       lobby
@@ -150,11 +154,11 @@ export class XRDashboard {
         ? "Canyon Rush"
         : done
           ? "Other Ride"
-          : `Speed: ${ride.speedMultiplier}x`,
+          : `Speed: ${ride.speedMultiplier}×`,
     );
     label("c", lobby ? "Exit VR" : "Lobby");
     toggle("primary", ride.phase !== "loading");
-    toggle("secondary", ride.phase !== "loading" && ride.phase !== "error");
+    toggle("secondary", lobby || done || ride.canChangeSpeed);
     label("d", settings.mute ? "Unmute" : "Mute");
     label("e", settings.comfort ? "Vignette: on" : "Vignette: off");
     toggle("extras", !ride.moving);

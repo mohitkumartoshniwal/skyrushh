@@ -397,6 +397,9 @@ dialog p {
 #hud progress::-webkit-progress-value {
   background: #ff7246;
 }
+#hud progress::-moz-progress-bar {
+  background: #ff7246;
+}
 #message {
   position: absolute;
   bottom: calc(105px + env(safe-area-inset-bottom));
@@ -427,6 +430,29 @@ dialog p {
   flex-wrap: wrap;
   width: 100%;
   padding: 0 10px;
+}
+#hud.is-moving #stats {
+  display: block;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  width: min(40vw, 240px);
+  transform: translateX(-50%);
+  padding: 0;
+  background: transparent;
+}
+#hud.is-moving :is(#name, #timer) {
+  display: none;
+}
+#hud.is-moving progress {
+  display: block;
+  height: 4px;
+  margin: 0;
+  background: #0a213a91;
+}
+#hud.is-moving #controls {
+  right: var(--side);
+  width: auto;
+  padding: 0;
 }
 .pill.main {
   background: #dc4119;

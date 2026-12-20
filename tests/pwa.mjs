@@ -98,6 +98,7 @@ try {
     await page.waitForFunction(
       () => document.querySelector("#hud-progress").value > 0,
     );
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
     await page.getByRole("button", { name: "Exit", exact: true }).click();
   }
   await context.setOffline(false);
